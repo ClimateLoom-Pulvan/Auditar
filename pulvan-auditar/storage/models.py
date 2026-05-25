@@ -1,14 +1,22 @@
 """Storage models and database helpers for Pulvan Auditar."""
 
+import os
+
 from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.sql import func
 
-DATABASE_URL = "sqlite:///./storage.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./storage.db")
+# Railway provides postgres:// but SQLAlchemy requires postgresql+psycopg2://
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+
+# SQLite needs check_same_thread=False; Postgres does not accept it
+_connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 Base = declarative_base()
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(DATABASE_URL, connect_args=_connect_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 

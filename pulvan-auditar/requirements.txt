@@ -11,3 +11,4 @@ requests
 fpdf2
 scipy
 python-dotenv
+psycopg2-binary
