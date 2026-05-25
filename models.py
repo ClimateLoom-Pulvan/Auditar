@@ -1,0 +1,38 @@
+"""Storage models and database helpers for Pulvan Auditar."""
+
+from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
+from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.sql import func
+
+DATABASE_URL = "sqlite:///./storage.db"
+
+Base = declarative_base()
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+
+class CreditDecision(Base):
+    __tablename__ = "credit_decision"
+
+    id = Column(Integer, primary_key=True, index=True)
+    applicant_name = Column(String, nullable=False)
+    income = Column(Float, nullable=False)
+    credit_score = Column(Integer, nullable=False)
+    age = Column(Integer, nullable=False)
+    existing_debt = Column(Float, nullable=False)
+    approved = Column(Integer, nullable=False)
+    probability = Column(Float, nullable=False)
+    explanation = Column(Text)
+    decision_date = Column(DateTime(timezone=True), server_default=func.now())
+
+
+def init_db() -> None:
+    """Initialize the SQLite database and create all tables."""
+    import storage.tenant_models  # noqa: F401 — registers tenant ORM classes with Base
+    Base.metadata.create_all(bind=engine)
+
+
+def get_session():
+    """Create a new SQLAlchemy session for decision persistence."""
+    return SessionLocal()
