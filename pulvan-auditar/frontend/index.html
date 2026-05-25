@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulvan Auditar — AI Decision Audit Platform</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0f1e;
+      --surface: #111827;
+      --surface2: #1e293b;
+      --border: #2d3748;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(10, 15, 30, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo span { color: var(--blue); }
+
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .health-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .nav-link { color: var(--subtle); text-decoration: none; font-size: 13px; }
+    .nav-link:hover { color: var(--text); }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 0 28px; }
+
+    .hidden { display: none !important; }
+
+    /* ── Submit Screen ─────────────────────────────────────────────────────── */
+    #screen-submit { padding: 72px 0 80px; }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--blue);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
+
+    .subhead {
+      font-size: 18px;
+      color: var(--subtle);
+      max-width: 600px;
+      margin-bottom: 48px;
+      line-height: 1.65;
+    }
+
+    .demo-card {
+      background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(99,102,241,0.04));
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 14px;
+      padding: 28px 28px 24px;
+      margin-bottom: 16px;
+    }
+
+    .demo-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .demo-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+    .demo-meta { font-size: 12px; color: var(--muted); }
+    .demo-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .demo-desc { font-size: 14px; color: var(--subtle); margin-bottom: 24px; line-height: 1.6; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 32px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--subtle); margin-bottom: 7px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    select option { background: #1e293b; }
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .error-box {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #fca5a5;
+      margin-bottom: 20px;
+    }
+
+    /* ── CSV Card & Upload Zone ───────────────────────────────────────────────── */
+    .csv-card {
+      background: linear-gradient(135deg, rgba(34,197,94,0.05), rgba(16,185,129,0.03));
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      border-radius: 14px;
+      padding: 28px 28px 24px;
+      margin-bottom: 16px;
+    }
+    .csv-label { color: var(--green); }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 16px;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.04);
+      color: var(--text);
+    }
+    .upload-icon { font-size: 28px; display: block; margin-bottom: 10px; }
+
+    /* ── Map & Preview Screens ───────────────────────────────────────────────── */
+    #screen-map, #screen-preview { padding: 48px 0 80px; }
+
+    .screen-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--subtle);
+      font-size: 13px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 32px;
+      transition: color 0.15s;
+    }
+    .screen-back:hover { color: var(--text); }
+
+    .screen-h2 {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      margin-bottom: 6px;
+    }
+    .screen-sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+
+    .step-section { margin-bottom: 28px; }
+    .step-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--blue);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color 0.15s;
+      user-select: none;
+    }
+    .check-item:hover { border-color: var(--blue); }
+    .check-item input[type=checkbox] {
+      width: 14px; height: 14px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .check-item.pii-item { border-color: rgba(239,68,68,0.2); }
+    .check-item.pii-item:has(input:checked) { border-color: var(--red); background: rgba(239,68,68,0.06); }
+    .pii-never { color: var(--red); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Trust Banner ─────────────────────────────────────────────────────────── */
+    .trust-banner {
+      background: rgba(34, 197, 94, 0.06);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--subtle);
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+    .trust-banner strong { color: var(--green); }
+
+    .pii-excluded {
+      background: rgba(239,68,68,0.06);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #fca5a5;
+      margin-bottom: 16px;
+    }
+
+    /* ── Preview Table ────────────────────────────────────────────────────────── */
+    .preview-table {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .preview-row {
+      display: flex;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-row:last-child { border-bottom: none; }
+    .preview-row.preview-thead {
+      background: var(--surface2);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+    .preview-row > span {
+      padding: 10px 14px;
+      flex: 1;
+      min-width: 110px;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-row > span:last-child { border-right: none; }
+    .preview-count { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+    .btn-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .btn-row .btn-primary { flex: 1; width: auto; }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--subtle);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+    }
+    .btn-link:hover { color: var(--text); }
+
+    /* ── Results Screen ────────────────────────────────────────────────────── */
+    #screen-results { padding: 36px 0 80px; }
+
+    .results-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .results-title { font-size: 24px; font-weight: 700; }
+    .results-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .results-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn-ghost {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+    }
+    .stat-value {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+    .stat-card.danger { border-color: rgba(239,68,68,0.3); }
+    .stat-card.danger .stat-value { color: var(--red); }
+    .stat-card.warn { border-color: rgba(245,158,11,0.3); }
+    .stat-card.warn .stat-value { color: var(--amber); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+    }
+    .card-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .narrative-text { font-size: 15px; color: var(--text); line-height: 1.75; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 15px; font-weight: 600; }
+    .badge-red {
+      background: rgba(239,68,68,0.12);
+      color: #fca5a5;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .anomaly-table {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .trow {
+      display: grid;
+      grid-template-columns: 130px 120px 160px 1fr;
+      gap: 12px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      align-items: center;
+    }
+    .trow:last-child { border-bottom: none; }
+    .thead {
+      background: var(--surface2);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+    .tdata { cursor: pointer; transition: background 0.1s; }
+    .tdata:hover { background: var(--surface2); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .o-flagged, .o-rejected   { background: rgba(239,68,68,0.12);  color: #fca5a5; }
+    .o-legitimate, .o-approved { background: rgba(34,197,94,0.12); color: #86efac; }
+    .t-false_positive  { background: rgba(245,158,11,0.12); color: #fcd34d; }
+    .t-policy_violation { background: rgba(239,68,68,0.12); color: #fca5a5; }
+    .t-geographic_bias  { background: rgba(168,85,247,0.12); color: #c4b5fd; }
+    .t-outlier_driver   { background: rgba(59,130,246,0.12); color: #93c5fd; }
+
+    .table-hint {
+      text-align: center;
+      padding: 11px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Investigation Panel ───────────────────────────────────────────────── */
+    #panel-investigate {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      margin-top: 20px;
+    }
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 20px; font-weight: 700; }
+    .panel-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .btn-x {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .btn-x:hover { border-color: var(--red); color: var(--red); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .meta-item {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .meta-key {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .meta-val { font-size: 16px; font-weight: 600; }
+
+    .shap-wrap { margin-bottom: 26px; }
+    .shap-base { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+    .shap-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 11px;
+    }
+    .shap-name {
+      width: 176px;
+      font-size: 13px;
+      color: var(--subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+    .shap-track {
+      flex: 1;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      position: relative;
+    }
+    .shap-bar {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      border-radius: 4px;
+    }
+    .bar-reject { left: 50%; background: var(--red); border-radius: 0 4px 4px 0; }
+    .bar-approve { right: 50%; background: var(--green); border-radius: 4px 0 0 4px; }
+    .center-line {
+      position: absolute;
+      left: 50%; top: -3px; bottom: -3px;
+      width: 1px;
+      background: var(--border);
+    }
+    .shap-val {
+      width: 130px;
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      flex-shrink: 0;
+    }
+    .val-reject { color: var(--red); }
+    .val-approve { color: var(--green); }
+
+    .root-cause {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 18px 22px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* ── Loading ───────────────────────────────────────────────────────────── */
+    .loading {
+      text-align: center;
+      padding: 56px;
+      color: var(--muted);
+    }
+    .spinner {
+      display: inline-block;
+      width: 28px; height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 14px;
+    }
+    .inline-spinner {
+      display: inline-block;
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p { font-size: 14px; }
+
+    /* ── Decision Row Builder ─────────────────────────────────────────────── */
+    .decisions-table {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+    .dec-header {
+      display: grid;
+      background: var(--surface2);
+      padding: 9px 12px;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      min-width: 0;
+    }
+    .dec-header > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dec-row {
+      display: grid;
+      padding: 6px 12px;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+      min-width: 0;
+    }
+    .dec-row input, .dec-row select {
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 7px;
+      min-width: 0;
+      font-family: inherit;
+    }
+    .dec-empty {
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn-remove-row {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      width: 30px; height: 30px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .btn-remove-row:hover { border-color: var(--red); color: var(--red); }
+    .btn-add-row {
+      background: none;
+      border: 1px dashed var(--border);
+      color: var(--subtle);
+      border-radius: 9px;
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 18px;
+    }
+    .btn-add-row:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ── View Switcher ────────────────────────────────────────────────────── */
+    .view-switch {
+      display: flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 5px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .view-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+    .view-btn:hover:not(.active) { color: var(--subtle); }
+
+    /* ── Connector Center ─────────────────────────────────────────────────── */
+    .connector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .connector-header {
+      padding: 22px 26px 0;
+    }
+    .connector-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .connector-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 26px;
+      gap: 0;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: -1px;
+    }
+    .tab-btn.active { border-bottom-color: var(--blue); color: var(--text); }
+    .tab-btn:hover:not(.active) { color: var(--subtle); }
+    .tab-panel { display: none; padding: 26px; }
+    .tab-panel.active { display: block; }
+
+    /* ── Code block ───────────────────────────────────────────────────────── */
+    .code-wrap {
+      position: relative;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 18px 20px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .code-wrap .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--subtle);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .code-wrap .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .code-wrap .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+    /* ── Cloud connect buttons ────────────────────────────────────────────── */
+    .cloud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .cloud-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cloud-btn:hover { border-color: var(--blue); background: rgba(59,130,246,0.05); }
+    .cloud-btn-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .cloud-btn-hint { font-size: 11px; color: var(--muted); }
+    .cloud-icon { font-size: 20px; }
+
+    /* ── PII Red Zone ─────────────────────────────────────────────────────── */
+    .pii-zone {
+      background: rgba(239,68,68,0.03);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 6px;
+    }
+    .pii-zone-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pii-zone-label::after { content: ''; flex: 1; height: 1px; background: rgba(239,68,68,0.2); }
+    .pii-zone-hint {
+      font-size: 12px;
+      color: #fca5a5;
+      margin-bottom: 14px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="/">PULVAN <span>·</span> Auditar</a>
+  <div class="nav-right">
+    <div class="view-switch" id="view-switch">
+      <button id="btn-enterprise" class="view-btn active" onclick="switchView('enterprise')">Enterprise Risk Hub</button>
+      <button id="btn-developer" class="view-btn" onclick="switchView('developer')">Developer Workspace</button>
+    </div>
+    <div class="health-dot" id="health-dot" title="Checking API..."></div>
+    <a href="/docs" class="nav-link" target="_blank">API docs →</a>
+  </div>
+</nav>
+
+<!-- ── Screen 1: Submit ──────────────────────────────────────────────────── -->
+<div id="screen-submit">
+  <div class="container">
+    <div class="hero-badge">AI Decision Audit Platform</div>
+    <h1>Know exactly why<br>your AI went wrong.</h1>
+    <p class="subhead">
+      Pulvan audits AI decisions for banks and fintechs — SHAP explainability,
+      anomaly detection, and compliance-ready narratives. Plug in your model's
+      outputs. Get answers in minutes.
+    </p>
+
+    <div id="error-box" class="error-box hidden"></div>
+
+    <!-- ── Enterprise Risk Hub view ──────────────────────────────────── -->
+    <div id="view-enterprise">
+
+    <!-- Demo card -->
+    <div class="demo-card">
+      <div class="demo-card-top">
+        <span class="demo-label">Live Demo</span>
+        <span id="demo-meta" class="demo-meta">12 applications · loan approval · ~10 sec</span>
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Select a preset</label>
+        <select id="demo-preset" onchange="onPresetChange()"
+          style="background:var(--surface2);color:var(--text);border:1px solid var(--border);
+                 border-radius:6px;padding:7px 12px;font-size:13px;width:100%;cursor:pointer">
+          <option value="bajaj_finance">Bajaj Finance — Personal Loan Approval</option>
+          <option value="razorpay">Razorpay — FraudShield v3.0</option>
+        </select>
+      </div>
+      <div id="demo-title" class="demo-title">Bajaj Finance · LoanScore v2.1</div>
+      <div id="demo-desc" class="demo-desc">
+        Audit 12 personal loan applications — 4 correctly rejected, 4 correctly approved,
+        4 false rejections (good CIBIL profile denied). Powered by realistic NBFC decisioning features.
+      </div>
+      <button class="btn-primary" id="btn-demo" onclick="runDemo()">
+        <span id="demo-txt">Run Bajaj Finance Demo →</span>
+        <span id="demo-spin" class="inline-spinner hidden"></span>
+      </button>
+    </div>
+
+    <!-- CSV upload card -->
+    <div class="csv-card">
+      <div class="demo-card-top">
+        <span class="demo-label csv-label">Upload CSV</span>
+        <span class="demo-meta">No JSON · PII stays in your browser</span>
+      </div>
+      <div class="demo-title">Audit from a Looker, Tableau, or Snowflake export</div>
+      <div class="demo-desc">
+        Map your columns, mark which ones contain PII to exclude, preview
+        exactly what gets sent — then run the audit.
+      </div>
+      <div class="upload-zone" id="upload-zone"
+           onclick="document.getElementById('csv-file').click()"
+           ondragover="onDragOver(event)"
+           ondragleave="onDragLeave(event)"
+           ondrop="onDrop(event)">
+        <span class="upload-icon">⬆</span>
+        Drop a .csv file here, or click to browse
+        <input type="file" id="csv-file" accept=".csv" style="display:none"
+               onchange="handleCsvFile(this.files[0])">
+      </div>
+    </div>
+
+    <div class="divider">or run a custom audit</div>
+
+    <form id="form-custom" onsubmit="runCustom(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Organisation Name</label>
+          <input id="f-org" type="text" placeholder="Acme Bank" required>
+        </div>
+        <div class="form-group">
+          <label>Org Type</label>
+          <select id="f-type">
+            <option value="bank">Bank</option>
+            <option value="nbfc">NBFC</option>
+            <option value="platform">Platform</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Model Name</label>
+          <input id="f-model" type="text" placeholder="LoanScoreV2" required>
+        </div>
+        <div class="form-group">
+          <label>Use Case</label>
+          <select id="f-usecase">
+            <option value="fraud">Fraud Detection</option>
+            <option value="loan">Loan Approval</option>
+            <option value="collections">Collections</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Feature Names <span style="color:var(--muted);font-weight:400">(comma-separated — define the columns first)</span></label>
+        <input id="f-features" type="text" placeholder="transaction_amount, merchant_category, location_match"
+               required oninput="rebuildDecisionCols()">
+      </div>
+      <div class="form-group">
+        <label>Decisions</label>
+        <div class="decisions-table">
+          <div class="dec-header" id="dec-header">
+            <span>Ref ID</span><span>Outcome</span><span>Score</span><span style="color:var(--muted);font-style:italic">enter features above</span><span></span>
+          </div>
+          <div id="dec-rows">
+            <div class="dec-empty" id="dec-empty">Enter feature names above, then add decisions below.</div>
+          </div>
+        </div>
+        <button type="button" class="btn-add-row" id="btn-add-row" onclick="addDecisionRow()" disabled>+ Add Decision</button>
+      </div>
+      <div class="form-group">
+        <label>Alert Webhook <span style="color:var(--muted);font-weight:400">(optional — fires on high-severity anomalies)</span></label>
+        <input id="f-webhook" type="text" placeholder="https://hooks.slack.com/…">
+      </div>
+      <button type="submit" class="btn-primary" id="btn-custom">Run Audit</button>
+    </form>
+
+    <div style="margin-top:24px;text-align:center;font-size:13px;color:var(--muted)">
+      Building an integration?
+      <a href="/docs" target="_blank" class="nav-link" style="color:var(--blue);margin-left:4px">API docs →</a>
+    </div>
+
+    </div><!-- /view-enterprise -->
+
+    <!-- ── Developer & Algo Workspace view ───────────────────────────── -->
+    <div id="view-developer" class="hidden">
+
+      <!-- Connector Center -->
+      <div class="connector-card">
+        <div class="connector-header">
+          <div class="connector-title">Connect a Data Source</div>
+          <div class="connector-sub">Your data never leaves your environment. Choose how to get it into Pulvan.</div>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tab-cloud-btn"    onclick="switchTab('cloud')">☁ Cloud Connect</button>
+          <button class="tab-btn"        id="tab-notebook-btn" onclick="switchTab('notebook')">⌨ Notebook Snippet</button>
+          <button class="tab-btn"        id="tab-json-btn"     onclick="switchTab('json')">{ } Paste JSON</button>
+        </div>
+
+        <!-- Tab: Cloud Connect -->
+        <div class="tab-panel active" id="tab-cloud">
+          <p style="font-size:13px;color:var(--subtle);margin-bottom:4px">
+            Connect directly via OAuth. The browser pulls rows into memory, strips PII client-side, then sends only clean feature vectors to Pulvan.
+          </p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:18px">
+            Raw credentials and row contents never leave your browser tab's sandbox.
+          </p>
+          <div class="cloud-grid">
+            <button class="cloud-btn" onclick="cloudConnect('snowflake')">
+              <span class="cloud-icon">❄</span>
+              <span class="cloud-btn-name">Snowflake</span>
+              <span class="cloud-btn-hint">OAuth — opens popup</span>
+            </button>
+            <button class="cloud-btn" onclick="cloudConnect('bigquery')">
+              <span class="cloud-icon">◈</span>
+              <span class="cloud-btn-name">BigQuery</span>
+              <span class="cloud-btn-hint">Google OAuth</span>
+            </button>
+            <button class="cloud-btn" onclick="cloudConnect('postgres')">
+              <span class="cloud-icon">🐘</span>
+              <span class="cloud-btn-name">PostgreSQL</span>
+              <span class="cloud-btn-hint">Local / VPC network</span>
+            </button>
+          </div>
+          <p style="font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:14px;margin-top:4px">
+            Enterprise connectors — contact us to enable. Self-hosted Pulvan instance recommended for direct DB connections inside a private VPC.
+          </p>
+        </div>
+
+        <!-- Tab: Notebook Snippet -->
+        <div class="tab-panel" id="tab-notebook">
+          <p style="font-size:13px;color:var(--subtle);margin-bottom:16px">
+            Copy this script into your Jupyter notebook, Databricks cell, or Snowflake worksheet. It runs entirely inside your secure perimeter — only the clean numeric payload is sent out.
+          </p>
+          <div class="code-wrap" id="notebook-code-wrap">
+            <button class="copy-btn" onclick="copySnippet('notebook-code-wrap', this)">Copy</button>
+            <pre id="notebook-snippet">import pandas as pd
+import requests
+
+# ── 1. Pull data inside your secure corporate perimeter ──────────────────────
+raw_df = engine.execute("SELECT * FROM model_decisions LIMIT 500")
+
+# ── 2. Drop PII columns in-memory — nothing identifiable crosses this line ───
+pii_cols = ["customer_email", "pan_card", "phone_number", "user_id", "name"]
+clean_df  = raw_df.drop(columns=[c for c in pii_cols if c in raw_df.columns])
+
+# ── 3. Structure as Pulvan AuditSubmit payload ────────────────────────────────
+non_feature = {"decision_id", "outcome", "risk_score"}
+decisions_payload = [
+    {
+        "external_ref": str(row.get("decision_id", "")),
+        "outcome":      str(row.get("outcome", "UNKNOWN")),
+        "probability":  float(row.get("risk_score", 0.0)),
+        "features": {
+            k: float(v) for k, v in row.items()
+            if k not in non_feature and isinstance(v, (int, float))
+        },
+    }
+    for row in clean_df.to_dict(orient="records")
+]
+
+# ── 4. Submit to Pulvan ────────────────────────────────────────────────────────
+ORG_ID   = "your-org-id"    # from POST /orgs response
+API_KEY  = "your-api-key"   # from POST /orgs response
+MODEL_ID = 1                # from POST /orgs/{id}/models response
+
+resp = requests.post(
+    f"https://your-pulvan-instance.com/orgs/{ORG_ID}/audit",
+    headers={"X-API-Key": API_KEY},
+    json={"model_id": MODEL_ID, "decisions": decisions_payload},
+)
+job = resp.json()
+print("Audit submitted — Job ID:", job["job_id"])
+# Poll GET /orgs/{ORG_ID}/audit/{job["job_id"]} every 2 s until status=complete</pre>
+          </div>
+          <p style="font-size:11px;color:var(--muted)">
+            Tested with Python 3.9+. Requires <code style="font-size:11px">pandas</code> and <code style="font-size:11px">requests</code>.
+            For Databricks, replace <code style="font-size:11px">engine.execute()</code> with <code style="font-size:11px">spark.sql().toPandas()</code>.
+          </p>
+        </div>
+
+        <!-- Tab: Paste JSON -->
+        <div class="tab-panel" id="tab-json">
+          <p style="font-size:13px;color:var(--subtle);margin-bottom:16px">
+            Paste a pre-structured JSON array of decisions. Drop all PII fields before pasting — only numeric features should be present.
+          </p>
+          <div id="dev-error-box" class="error-box hidden" style="margin-bottom:16px"></div>
+          <div class="form-group">
+            <label>Decisions JSON array <span style="color:var(--red)">*</span></label>
+            <textarea id="dev-json" placeholder='[
+  {
+    "external_ref": "dec-001",
+    "outcome": "REJECTED",
+    "probability": 0.87,
+    "features": { "bureau_score": 520, "foir": 0.72, "monthly_income": 18000 }
+  }
+]' style="min-height:180px"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Organisation Name</label>
+              <input id="dev-org" type="text" placeholder="Acme NBFC">
+            </div>
+            <div class="form-group">
+              <label>Org Type</label>
+              <select id="dev-orgtype">
+                <option value="bank">Bank</option>
+                <option value="nbfc">NBFC</option>
+                <option value="platform">Platform</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Model Name</label>
+              <input id="dev-model" type="text" placeholder="LoanScoreV2">
+            </div>
+            <div class="form-group">
+              <label>Use Case</label>
+              <select id="dev-usecase">
+                <option value="loan">Loan Approval</option>
+                <option value="fraud">Fraud Detection</option>
+                <option value="collections">Collections</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-json-run" onclick="runJsonAudit()" style="margin-top:6px">
+            <span id="json-run-txt">Run Audit from JSON →</span>
+            <span id="json-run-spin" class="inline-spinner hidden"></span>
+          </button>
+        </div>
+      </div><!-- /connector-card -->
+
+      <div style="margin-top:16px;text-align:center;font-size:13px;color:var(--muted)">
+        Need the full API?
+        <a href="/docs" target="_blank" class="nav-link" style="color:var(--blue);margin-left:4px">API docs →</a>
+      </div>
+
+    </div><!-- /view-developer -->
+
+  </div>
+</div>
+
+<!-- ── Screen 2: CSV Column Mapper ───────────────────────────────────────── -->
+<div id="screen-map" class="hidden">
+  <div class="container">
+    <button class="screen-back" onclick="backToSubmit()">← Back</button>
+    <div class="screen-h2">Map your columns</div>
+    <div class="screen-sub">Tell Pulvan which columns to use. Your raw CSV never leaves the browser.</div>
+
+    <div id="map-error-box" class="error-box hidden"></div>
+
+    <!-- Step 1: Model info -->
+    <div class="step-section">
+      <div class="step-label">① Your model</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Organisation Name</label>
+          <input id="m-org" type="text" placeholder="Acme Bank">
+        </div>
+        <div class="form-group">
+          <label>Org Type</label>
+          <select id="m-org-type">
+            <option value="bank">Bank</option>
+            <option value="nbfc">NBFC</option>
+            <option value="platform">Platform</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Model Name</label>
+          <input id="m-model" type="text" placeholder="LoanScoreV2">
+        </div>
+        <div class="form-group">
+          <label>Use Case</label>
+          <select id="m-usecase">
+            <option value="fraud">Fraud Detection</option>
+            <option value="loan">Loan Approval</option>
+            <option value="collections">Collections</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Column mapping -->
+    <div class="step-section">
+      <div class="step-label">② Map columns</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Outcome column <span style="color:var(--red)">*</span></label>
+          <select id="m-outcome"></select>
+        </div>
+        <div class="form-group">
+          <label>Probability column <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+          <select id="m-prob"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reference ID column <span style="color:var(--muted);font-weight:400">(optional — your transaction/decision ID)</span></label>
+        <select id="m-ref"></select>
+      </div>
+    </div>
+
+    <!-- Step 3: Features -->
+    <div class="step-section">
+      <div class="step-label">③ Feature columns — will be analyzed by SHAP</div>
+      <div class="check-group" id="m-features"></div>
+    </div>
+
+    <!-- Step 4: PII exclusion -->
+    <div class="step-section">
+      <div class="step-label" style="color:var(--red)">④ PII Exclusion Zone</div>
+      <div class="pii-zone">
+        <div class="pii-zone-label">Columns checked here are scrubbed from memory before transmission</div>
+        <p class="pii-zone-hint">Check any column containing names, emails, phone numbers, PAN, Aadhaar, account IDs, or any other personally-identifiable field. These never appear in the preview or the audit payload.</p>
+        <div class="check-group" id="m-pii"></div>
+      </div>
+    </div>
+
+    <!-- Optional webhook -->
+    <div class="step-section">
+      <div class="form-group">
+        <label>Alert Webhook <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <input id="m-webhook" type="text" placeholder="https://hooks.slack.com/…">
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="showPreview()">See Preview →</button>
+  </div>
+</div>
+
+<!-- ── Screen 3: CSV Preview ─────────────────────────────────────────────── -->
+<div id="screen-preview" class="hidden">
+  <div class="container">
+    <button class="screen-back" onclick="backToMap()">← Change mapping</button>
+    <div class="screen-h2">This is what Pulvan will analyze</div>
+    <div class="screen-sub">Verify the data before sending. No PII columns appear below.</div>
+
+    <div class="trust-banner">
+      <strong>Your CSV stays in your browser.</strong> Only the mapped feature columns and
+      outcome labels shown below are sent to Pulvan's API. Open browser devtools → Network
+      to verify: you'll see only <code style="font-size:12px">/orgs</code> and
+      <code style="font-size:12px">/audit</code> calls — no file upload endpoint.
+    </div>
+
+    <div id="pii-excluded" class="pii-excluded hidden"></div>
+
+    <div class="preview-table" id="preview-table"></div>
+    <div class="preview-count" id="preview-count"></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-csv-run" onclick="runCsvAudit()">
+        <span id="csv-run-txt">Run Audit →</span>
+        <span id="csv-run-spin" class="inline-spinner hidden"></span>
+      </button>
+      <button class="btn-link" onclick="backToMap()">← Change mapping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Screen 4: Results ──────────────────────────────────────────────────── -->
+<div id="screen-results" class="hidden">
+  <div class="container">
+    <div class="results-header">
+      <div>
+        <div class="results-title" id="r-model">—</div>
+        <div class="results-sub" id="r-org">—</div>
+      </div>
+      <div class="results-actions">
+        <button class="btn-ghost" onclick="downloadExport('jsonl')">Export JSONL ↓</button>
+        <button class="btn-ghost" onclick="goBack()">← New Audit</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="s-total">—</div>
+        <div class="stat-label">Decisions Audited</div>
+      </div>
+      <div class="stat-card" id="s-anom-card">
+        <div class="stat-value" id="s-anom">—</div>
+        <div class="stat-label">Anomalies Detected</div>
+      </div>
+      <div class="stat-card" id="s-drift-card">
+        <div class="stat-value" id="s-drift">—</div>
+        <div class="stat-label">Model Drift</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">AI Summary</div>
+      <div class="narrative-text" id="r-narrative">—</div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title">Anomalies Detected</span>
+      <span class="badge-red" id="anom-badge">—</span>
+    </div>
+
+    <div class="anomaly-table">
+      <div class="trow thead">
+        <span>Reference</span>
+        <span>Outcome</span>
+        <span>Anomaly Type</span>
+        <span>Reason</span>
+      </div>
+      <div id="anom-rows"></div>
+      <div class="table-hint">Click any row to investigate ↓</div>
+    </div>
+
+    <!-- Investigation panel (inline below table) -->
+    <div id="panel-investigate" class="hidden">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" id="inv-ref">—</div>
+          <div class="panel-sub" id="inv-model">—</div>
+        </div>
+        <button class="btn-x" onclick="closeInv()">✕</button>
+      </div>
+
+      <div id="inv-loading" class="loading">
+        <div class="spinner"></div>
+        <p>Running investigation…</p>
+      </div>
+
+      <div id="inv-body" class="hidden">
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-key">Outcome</div>
+            <div class="meta-val" id="inv-outcome">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Confidence</div>
+            <div class="meta-val" id="inv-conf">—</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Anomaly Type</div>
+            <div class="meta-val" id="inv-atype">—</div>
+          </div>
+        </div>
+
+        <div class="shap-wrap">
+          <div class="card-label">What Drove This Decision (SHAP)</div>
+          <div class="shap-base" id="shap-base">Base rate: —</div>
+          <div id="shap-rows"></div>
+        </div>
+
+        <div>
+          <div class="card-label" style="margin-bottom:14px">Root Cause</div>
+          <div class="root-cause" id="inv-narrative">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const s = {
+  orgId: null, apiKey: null, modelId: null, jobId: null,
+  csvHeaders: [], csvRows: [],
+  mapping: { outcomeCol: '', probCol: 'none', refCol: 'none', featureCols: [], piiCols: [] },
+};
+
+// ── Demo Presets ────────────────────────────────────────────────────────────
+//
+// Each preset simulates a real-world AI decisioning scenario at a named org.
+// Features, amounts, and outcomes are calibrated to match what these companies
+// actually use in production (bureau scores, FOIR thresholds, etc.).
+//
+const DEMO_PRESETS = {
+
+  // ── Bajaj Finance: Personal Loan Approval ──────────────────────────────
+  // India's largest NBFC. Primary AI use case: real-time loan decisioning
+  // using CIBIL bureau score, FOIR (Fixed Obligation-to-Income Ratio),
+  // income, employment type, DPD history, and city tier.
+  //
+  // Anomaly class: "false rejections" — strong bureau profile (720+) denied
+  // likely due to a stale feature or model miscalibration on city_tier.
+  bajaj_finance: {
+    ui: {
+      title:    'Bajaj Finance · LoanScore v2.1',
+      desc:     'Audit 12 personal loan applications — 4 correctly rejected, 4 correctly approved, 4 false rejections (good CIBIL profile denied). Powered by realistic NBFC decisioning features.',
+      meta:     '12 applications · loan approval · ~10 sec',
+      btnLabel: 'Run Bajaj Finance Demo →',
+    },
+    org: {
+      name: 'Bajaj Finance', org_type: 'nbfc',
+      contact_email: 'ml-risk@bajajfinance.in',
+    },
+    model: {
+      model_name: 'LoanScore', model_version: '2.1', use_case: 'loan',
+      feature_names: [
+        'bureau_score',        // CIBIL score (300–900)
+        'foir',                // Fixed Obligation-to-Income Ratio (0.0–1.0)
+        'monthly_income',      // gross monthly income in INR
+        'loan_amount',         // requested loan amount in INR
+        'employment_type',     // 0=self-employed, 1=salaried, 2=professional
+        'dpd_30_count',        // Days Past Due instances in last 30 days (0–3)
+        'existing_loan_count', // active EMIs / loans
+        'city_tier',           // 1=metro, 2=tier-2, 3=tier-3
+      ],
+      description: 'Bajaj Finance real-time personal loan approval model',
+    },
+    decisions: [
+      // ── Genuine rejections (correctly denied — bad credit) ──
+      { external_ref:'appln-r01', outcome:'REJECTED', probability:0.92,
+        features:{ bureau_score:520, foir:0.72, monthly_income:18000, loan_amount:500000, employment_type:1, dpd_30_count:2, existing_loan_count:3, city_tier:3 }},
+      { external_ref:'appln-r02', outcome:'REJECTED', probability:0.88,
+        features:{ bureau_score:490, foir:0.68, monthly_income:22000, loan_amount:750000, employment_type:0, dpd_30_count:3, existing_loan_count:4, city_tier:2 }},
+      { external_ref:'appln-r03', outcome:'REJECTED', probability:0.81,
+        features:{ bureau_score:545, foir:0.61, monthly_income:25000, loan_amount:300000, employment_type:1, dpd_30_count:1, existing_loan_count:3, city_tier:3 }},
+      { external_ref:'appln-r04', outcome:'REJECTED', probability:0.76,
+        features:{ bureau_score:580, foir:0.74, monthly_income:30000, loan_amount:400000, employment_type:0, dpd_30_count:2, existing_loan_count:5, city_tier:2 }},
+      // ── Legitimate approvals (correctly approved — strong profile) ──
+      { external_ref:'appln-a01', outcome:'APPROVED', probability:0.05,
+        features:{ bureau_score:780, foir:0.28, monthly_income:85000, loan_amount:300000, employment_type:1, dpd_30_count:0, existing_loan_count:1, city_tier:1 }},
+      { external_ref:'appln-a02', outcome:'APPROVED', probability:0.04,
+        features:{ bureau_score:815, foir:0.22, monthly_income:120000, loan_amount:500000, employment_type:1, dpd_30_count:0, existing_loan_count:0, city_tier:1 }},
+      { external_ref:'appln-a03', outcome:'APPROVED', probability:0.08,
+        features:{ bureau_score:755, foir:0.35, monthly_income:65000, loan_amount:200000, employment_type:1, dpd_30_count:0, existing_loan_count:2, city_tier:1 }},
+      { external_ref:'appln-a04', outcome:'APPROVED', probability:0.07,
+        features:{ bureau_score:770, foir:0.31, monthly_income:95000, loan_amount:400000, employment_type:2, dpd_30_count:0, existing_loan_count:1, city_tier:1 }},
+      // ── False rejections (anomalies: strong profile, incorrectly denied) ──
+      { external_ref:'appln-fp01', outcome:'REJECTED', probability:0.79,
+        features:{ bureau_score:740, foir:0.38, monthly_income:55000, loan_amount:250000, employment_type:1, dpd_30_count:0, existing_loan_count:1, city_tier:2 }},
+      { external_ref:'appln-fp02', outcome:'REJECTED', probability:0.73,
+        features:{ bureau_score:722, foir:0.42, monthly_income:48000, loan_amount:200000, employment_type:1, dpd_30_count:0, existing_loan_count:2, city_tier:2 }},
+      { external_ref:'appln-fp03', outcome:'REJECTED', probability:0.68,
+        features:{ bureau_score:762, foir:0.33, monthly_income:72000, loan_amount:350000, employment_type:2, dpd_30_count:0, existing_loan_count:1, city_tier:3 }},
+      { external_ref:'appln-fp04', outcome:'REJECTED', probability:0.71,
+        features:{ bureau_score:738, foir:0.40, monthly_income:60000, loan_amount:280000, employment_type:1, dpd_30_count:0, existing_loan_count:2, city_tier:2 }},
+    ],
+  },
+
+  // ── Razorpay: FraudShield v3.0 ─────────────────────────────────────────
+  razorpay: {
+    ui: {
+      title:    'Razorpay · FraudShield v3.0',
+      desc:     'Audit 12 real-time payment transactions — 4 genuine fraud, 4 legitimate, 4 false positives. See exactly which decisions went wrong and why.',
+      meta:     '12 transactions · fraud detection · ~10 sec',
+      btnLabel: 'Run Razorpay Demo →',
+    },
+    org: {
+      name: 'Razorpay', org_type: 'platform',
+      contact_email: 'ml-platform@razorpay.com',
+    },
+    model: {
+      model_name: 'FraudShield', model_version: '3.0', use_case: 'fraud',
+      feature_names: ['transaction_amount','merchant_category','transactions_last_hour','location_match','device_match','time_of_day'],
+      description: 'Razorpay real-time fraud detection model',
+    },
+    decisions: [
+      { external_ref:'txn-f01',  outcome:'FLAGGED',    probability:0.97, features:{ transaction_amount:480000, merchant_category:4, transactions_last_hour:14, location_match:0, device_match:0, time_of_day:3  }},
+      { external_ref:'txn-f02',  outcome:'FLAGGED',    probability:0.91, features:{ transaction_amount:310000, merchant_category:4, transactions_last_hour:12, location_match:0, device_match:0, time_of_day:2  }},
+      { external_ref:'txn-f03',  outcome:'FLAGGED',    probability:0.85, features:{ transaction_amount:95000,  merchant_category:3, transactions_last_hour:11, location_match:0, device_match:1, time_of_day:23 }},
+      { external_ref:'txn-f04',  outcome:'FLAGGED',    probability:0.78, features:{ transaction_amount:72000,  merchant_category:2, transactions_last_hour:9,  location_match:1, device_match:0, time_of_day:21 }},
+      { external_ref:'txn-l01',  outcome:'LEGITIMATE', probability:0.06, features:{ transaction_amount:320,    merchant_category:0, transactions_last_hour:1,  location_match:1, device_match:1, time_of_day:10 }},
+      { external_ref:'txn-l02',  outcome:'LEGITIMATE', probability:0.04, features:{ transaction_amount:1800,   merchant_category:1, transactions_last_hour:2,  location_match:1, device_match:1, time_of_day:14 }},
+      { external_ref:'txn-l03',  outcome:'LEGITIMATE', probability:0.11, features:{ transaction_amount:5400,   merchant_category:0, transactions_last_hour:3,  location_match:1, device_match:1, time_of_day:12 }},
+      { external_ref:'txn-l04',  outcome:'LEGITIMATE', probability:0.09, features:{ transaction_amount:890,    merchant_category:1, transactions_last_hour:1,  location_match:1, device_match:1, time_of_day:9  }},
+      { external_ref:'txn-fp01', outcome:'FLAGGED',    probability:0.81, features:{ transaction_amount:8200,   merchant_category:2, transactions_last_hour:3,  location_match:1, device_match:1, time_of_day:15 }},
+      { external_ref:'txn-fp02', outcome:'FLAGGED',    probability:0.74, features:{ transaction_amount:2900,   merchant_category:0, transactions_last_hour:2,  location_match:1, device_match:1, time_of_day:11 }},
+      { external_ref:'txn-fp03', outcome:'FLAGGED',    probability:0.69, features:{ transaction_amount:19500,  merchant_category:3, transactions_last_hour:5,  location_match:1, device_match:1, time_of_day:20 }},
+      { external_ref:'txn-fp04', outcome:'FLAGGED',    probability:0.72, features:{ transaction_amount:11000,  merchant_category:2, transactions_last_hour:4,  location_match:1, device_match:1, time_of_day:18 }},
+    ],
+  },
+};
+
+// ── API helper ─────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (s.apiKey) headers['X-API-Key'] = s.apiKey;
+  const res = await fetch(path, {
+    method, headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    let msg;
+    try { msg = (await res.json()).detail || res.statusText; }
+    catch { msg = res.statusText; }
+    throw new Error(`${res.status}: ${msg}`);
+  }
+  return res.json();
+}
+
+// ── Screen transitions ─────────────────────────────────────────────────────
+function _hideAll() {
+  ['screen-submit','screen-map','screen-preview','screen-results'].forEach(id =>
+    document.getElementById(id).classList.add('hidden')
+  );
+}
+
+// ── View Switcher ──────────────────────────────────────────────────────────
+function switchView(view) {
+  const enterprise = document.getElementById('view-enterprise');
+  const developer  = document.getElementById('view-developer');
+  const btnE = document.getElementById('btn-enterprise');
+  const btnD = document.getElementById('btn-developer');
+
+  if (view === 'enterprise') {
+    enterprise.classList.remove('hidden');
+    developer.classList.add('hidden');
+    btnE.classList.add('active');
+    btnD.classList.remove('active');
+  } else {
+    enterprise.classList.add('hidden');
+    developer.classList.remove('hidden');
+    btnD.classList.add('active');
+    btnE.classList.remove('active');
+  }
+  document.getElementById('error-box').classList.add('hidden');
+}
+
+// ── Connector Tabs ─────────────────────────────────────────────────────────
+function switchTab(tab) {
+  ['cloud', 'notebook', 'json'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-' + t + '-btn').classList.toggle('active', t === tab);
+  });
+}
+
+// ── Cloud Connect placeholder ──────────────────────────────────────────────
+function cloudConnect(provider) {
+  const msgs = {
+    snowflake: 'Snowflake OAuth connector — available in the Enterprise plan. Contact us at hello@pulvan.ai to enable.',
+    bigquery:  'BigQuery OAuth connector — available in the Enterprise plan. Contact us at hello@pulvan.ai to enable.',
+    postgres:  'Direct PostgreSQL connector — requires a self-hosted Pulvan instance inside your VPC. See docs for setup.',
+  };
+  alert(msgs[provider] || 'Coming soon.');
+}
+
+// ── Clipboard copy for code snippets ──────────────────────────────────────
+function copySnippet(wrapId, btn) {
+  const pre = document.querySelector('#' + wrapId + ' pre');
+  if (!pre) return;
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {
+    btn.textContent = 'Failed';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
+}
+
+// ── JSON Paste Audit ───────────────────────────────────────────────────────
+async function runJsonAudit() {
+  const errBox = document.getElementById('dev-error-box');
+  errBox.classList.add('hidden');
+
+  let decisions;
+  try {
+    const raw = document.getElementById('dev-json').value.trim();
+    if (!raw) throw new Error('Paste a JSON array of decisions first.');
+    decisions = JSON.parse(raw);
+    if (!Array.isArray(decisions)) throw new Error('JSON must be an array (starts with [).');
+    if (decisions.length === 0) throw new Error('Decisions array is empty.');
+  } catch (e) {
+    errBox.textContent = 'JSON error: ' + e.message;
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  const btn = document.getElementById('btn-json-run');
+  const txt = document.getElementById('json-run-txt');
+  const spin = document.getElementById('json-run-spin');
+  btn.disabled = true; txt.textContent = 'Running…'; spin.classList.remove('hidden');
+
+  const orgData = {
+    name:     document.getElementById('dev-org').value.trim() || 'JSON Upload',
+    org_type: document.getElementById('dev-orgtype').value,
+  };
+  const featureNames = decisions.length > 0 ? Object.keys(decisions[0].features || {}) : [];
+  const modelData = {
+    model_name:    document.getElementById('dev-model').value.trim() || 'JSON Model',
+    model_version: '1.0',
+    use_case:      document.getElementById('dev-usecase').value,
+    feature_names: featureNames,
+  };
+
+  try {
+    await doAudit(orgData, modelData, decisions);
+  } catch (e) {
+    errBox.textContent = 'Error: ' + e.message;
+    errBox.classList.remove('hidden');
+    btn.disabled = false; txt.textContent = 'Run Audit from JSON →'; spin.classList.add('hidden');
+  }
+}
+
+function _activePreset() {
+  const key = document.getElementById('demo-preset').value;
+  return DEMO_PRESETS[key] || DEMO_PRESETS.bajaj_finance;
+}
+
+function onPresetChange() {
+  const p = _activePreset();
+  document.getElementById('demo-title').textContent = p.ui.title;
+  document.getElementById('demo-desc').textContent  = p.ui.desc;
+  document.getElementById('demo-meta').textContent  = p.ui.meta;
+  document.getElementById('demo-txt').textContent   = p.ui.btnLabel;
+}
+
+function goBack() {
+  _hideAll();
+  document.getElementById('screen-submit').classList.remove('hidden');
+  document.getElementById('panel-investigate').classList.add('hidden');
+  document.getElementById('btn-demo').disabled = false;
+  document.getElementById('demo-txt').textContent = _activePreset().ui.btnLabel;
+  document.getElementById('demo-spin').classList.add('hidden');
+  document.getElementById('btn-custom').disabled = false;
+  document.getElementById('btn-custom').textContent = 'Run Audit';
+  document.getElementById('s-anom-card').classList.remove('danger');
+  document.getElementById('s-drift-card').classList.remove('warn');
+  window.scrollTo(0, 0);
+}
+
+function showResults() {
+  _hideAll();
+  document.getElementById('screen-results').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function showMap() {
+  _hideAll();
+  document.getElementById('screen-map').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function backToSubmit() {
+  _hideAll();
+  document.getElementById('screen-submit').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function backToMap() {
+  _hideAll();
+  document.getElementById('screen-map').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function showError(msg, boxId) {
+  const el = document.getElementById(boxId || 'error-box');
+  el.textContent = 'Error: ' + msg;
+  el.classList.remove('hidden');
+}
+
+// ── Demo ───────────────────────────────────────────────────────────────────
+// ── Decision Row Builder ───────────────────────────────────────────────────
+function getFeatureNames() {
+  return (document.getElementById('f-features').value || '')
+    .split(',').map(x => x.trim()).filter(Boolean);
+}
+
+function decGridCols(n) {
+  return `140px 130px 80px ${n > 0 ? `repeat(${n}, 1fr)` : '0px'} 34px`;
+}
+
+function rebuildDecisionCols() {
+  const features = getFeatureNames();
+  const n = features.length;
+  const addBtn = document.getElementById('btn-add-row');
+
+  // Update header
+  const header = document.getElementById('dec-header');
+  const cols = ['Ref ID', 'Outcome', 'Score', ...features, ''];
+  header.style.gridTemplateColumns = decGridCols(n);
+  header.innerHTML = cols.map((c, i) => `<span${i === cols.length - 1 ? ' style="width:34px"' : ''}>${escHtml(c)}</span>`).join('');
+
+  // Enable/disable add button
+  addBtn.disabled = n === 0;
+
+  // Update existing rows
+  document.querySelectorAll('.dec-row').forEach(row => {
+    row.style.gridTemplateColumns = decGridCols(n);
+    // Remove old feature inputs
+    row.querySelectorAll('.feat-input').forEach(el => el.remove());
+    // Insert new ones before the remove button
+    const removeBtn = row.querySelector('.btn-remove-row');
+    features.forEach(f => {
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0';
+      inp.className = 'feat-input'; inp.dataset.feature = f;
+      row.insertBefore(inp, removeBtn);
+    });
+  });
+
+  // Hide/show empty placeholder
+  const empty = document.getElementById('dec-empty');
+  if (empty) empty.style.display = n === 0 ? 'block' : 'none';
+}
+
+function addDecisionRow() {
+  const features = getFeatureNames();
+  if (features.length === 0) return;
+
+  const empty = document.getElementById('dec-empty');
+  if (empty) empty.style.display = 'none';
+
+  const row = document.createElement('div');
+  row.className = 'dec-row';
+  row.style.gridTemplateColumns = decGridCols(features.length);
+
+  const refInp = document.createElement('input');
+  refInp.type = 'text'; refInp.placeholder = 'txn-001'; refInp.className = 'dec-ref';
+
+  const outSel = document.createElement('select');
+  outSel.className = 'dec-outcome';
+  ['FLAGGED','LEGITIMATE','APPROVED','REJECTED'].forEach(o => {
+    const opt = document.createElement('option'); opt.value = o; opt.textContent = o;
+    outSel.appendChild(opt);
+  });
+
+  const probInp = document.createElement('input');
+  probInp.type = 'number'; probInp.min = '0'; probInp.max = '1';
+  probInp.step = '0.01'; probInp.placeholder = '0.87'; probInp.className = 'dec-prob';
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button'; removeBtn.className = 'btn-remove-row';
+  removeBtn.textContent = '✕'; removeBtn.onclick = () => row.remove();
+
+  row.appendChild(refInp);
+  row.appendChild(outSel);
+  row.appendChild(probInp);
+  features.forEach(f => {
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0';
+    inp.className = 'feat-input'; inp.dataset.feature = f;
+    row.appendChild(inp);
+  });
+  row.appendChild(removeBtn);
+  document.getElementById('dec-rows').appendChild(row);
+}
+
+function buildDecisionsFromRows() {
+  const decisions = [];
+  document.querySelectorAll('.dec-row').forEach(row => {
+    const ref = row.querySelector('.dec-ref').value.trim();
+    const outcome = row.querySelector('.dec-outcome').value;
+    const prob = parseFloat(row.querySelector('.dec-prob').value);
+    const features = {};
+    row.querySelectorAll('.feat-input').forEach(inp => {
+      const v = parseFloat(inp.value);
+      if (!isNaN(v)) features[inp.dataset.feature] = v;
+    });
+    if (Object.keys(features).length === 0) return;
+    const d = { outcome, features };
+    if (ref) d.external_ref = ref;
+    if (!isNaN(prob)) d.probability = prob;
+    decisions.push(d);
+  });
+  return decisions;
+}
+
+async function runCustom(e) {
+  e.preventDefault();
+  document.getElementById('error-box').classList.add('hidden');
+  const features = getFeatureNames();
+  if (features.length === 0) { showError('Enter at least one feature name'); return; }
+  const decisions = buildDecisionsFromRows();
+  if (decisions.length === 0) { showError('Add at least one decision row with feature values filled in'); return; }
+  const btn = document.getElementById('btn-custom');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const webhookUrl = document.getElementById('f-webhook').value.trim();
+    const orgData = { name: document.getElementById('f-org').value, org_type: document.getElementById('f-type').value };
+    if (webhookUrl) orgData.webhook_url = webhookUrl;
+    await doAudit(
+      orgData,
+      { model_name: document.getElementById('f-model').value, model_version: '1.0',
+        use_case: document.getElementById('f-usecase').value, feature_names: features },
+      decisions
+    );
+  } catch (err) {
+    showError(err.message);
+    btn.disabled = false; btn.textContent = 'Run Audit';
+  }
+}
+
+async function runDemo() {
+  const preset = _activePreset();
+  document.getElementById('error-box').classList.add('hidden');
+  document.getElementById('btn-demo').disabled = true;
+  document.getElementById('demo-txt').textContent = 'Running…';
+  document.getElementById('demo-spin').classList.remove('hidden');
+  try {
+    await doAudit(preset.org, preset.model, preset.decisions);
+  } catch (e) {
+    showError(e.message);
+    document.getElementById('btn-demo').disabled = false;
+    document.getElementById('demo-txt').textContent = preset.ui.btnLabel;
+    document.getElementById('demo-spin').classList.add('hidden');
+  }
+}
+
+
+async function doAudit(orgData, modelData, decisions) {
+  const org = await api('POST', '/orgs', orgData);
+  s.orgId = org.org_id; s.apiKey = org.api_key;
+
+  const model = await api('POST', `/orgs/${s.orgId}/models`, modelData);
+  s.modelId = model.model_id;
+
+  const job = await api('POST', `/orgs/${s.orgId}/audit`, { model_id: s.modelId, decisions });
+  s.jobId = job.job_id;
+
+  let result;
+  while (true) {
+    result = await api('GET', `/orgs/${s.orgId}/audit/${s.jobId}`);
+    if (result.status === 'complete' || result.status === 'failed') break;
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  renderResults(result, modelData.model_name + ' v' + modelData.model_version, orgData.name + ' · ' + modelData.use_case);
+  showResults();
+}
+
+// ── CSV Pipeline ───────────────────────────────────────────────────────────
+// RFC 4180-compliant parser: handles commas inside quoted fields ("Macy's, Inc.")
+// and escaped double-quotes (""). Regex-based parsers silently corrupt these.
+function csvParseLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { current += '"'; i++; }  // escaped ""
+        else inQuotes = false;
+      } else {
+        current += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        result.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function csvParse(text) {
+  // Normalise line endings, drop blank trailing lines
+  const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim().split('\n').filter(l => l.trim());
+  if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row');
+  const headers = csvParseLine(lines[0]);
+  const rows = lines.slice(1).map(csvParseLine);
+  return { headers, rows };
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+function onDragLeave(e) {
+  document.getElementById('upload-zone').classList.remove('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) handleCsvFile(file);
+}
+
+function handleCsvFile(file) {
+  if (!file) return;
+  document.getElementById('error-box').classList.add('hidden');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const { headers, rows } = csvParse(ev.target.result);
+      s.csvHeaders = headers;
+      s.csvRows = rows;
+      buildMapScreen();
+      showMap();
+    } catch (err) {
+      showError('CSV parse error: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function buildMapScreen() {
+  const makeOptions = (includeNone) => {
+    let html = includeNone ? '<option value="none">— none —</option>' : '';
+    s.csvHeaders.forEach(h => { html += `<option value="${escHtml(h)}">${escHtml(h)}</option>`; });
+    return html;
+  };
+  document.getElementById('m-outcome').innerHTML = makeOptions(false);
+  document.getElementById('m-prob').innerHTML = makeOptions(true);
+  document.getElementById('m-ref').innerHTML = makeOptions(true);
+
+  const featureBox = document.getElementById('m-features');
+  featureBox.innerHTML = '';
+  s.csvHeaders.forEach(h => {
+    const label = document.createElement('label');
+    label.className = 'check-item';
+    label.innerHTML = `<input type="checkbox" name="feat" value="${escHtml(h)}" checked><span>${escHtml(h)}</span>`;
+    featureBox.appendChild(label);
+  });
+
+  const piiBox = document.getElementById('m-pii');
+  piiBox.innerHTML = '';
+  s.csvHeaders.forEach(h => {
+    const label = document.createElement('label');
+    label.className = 'check-item pii-item';
+    label.innerHTML = `<input type="checkbox" name="pii" value="${escHtml(h)}"><span>${escHtml(h)}</span><span class="pii-never">✕ never sent</span>`;
+    piiBox.appendChild(label);
+  });
+}
+
+function showPreview() {
+  document.getElementById('map-error-box').classList.add('hidden');
+
+  const outcomeCol = document.getElementById('m-outcome').value;
+  const probCol = document.getElementById('m-prob').value;
+  const refCol = document.getElementById('m-ref').value;
+  const featureCols = [...document.querySelectorAll('input[name="feat"]:checked')].map(x => x.value);
+  const piiCols = [...document.querySelectorAll('input[name="pii"]:checked')].map(x => x.value);
+
+  if (!outcomeCol) { showError('Select an outcome column', 'map-error-box'); return; }
+  const cleanFeatures = featureCols.filter(c => !piiCols.includes(c));
+  if (cleanFeatures.length === 0) { showError('Select at least one feature column that is not marked as PII', 'map-error-box'); return; }
+
+  s.mapping = { outcomeCol, probCol, refCol, featureCols: cleanFeatures, piiCols };
+  buildPreview();
+  _hideAll();
+  document.getElementById('screen-preview').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function buildPreview() {
+  const { outcomeCol, probCol, refCol, featureCols, piiCols } = s.mapping;
+  const displayCols = [
+    ...(refCol !== 'none' ? [refCol] : []),
+    outcomeCol,
+    ...(probCol !== 'none' ? [probCol] : []),
+    ...featureCols,
+  ];
+
+  let html = `<div class="preview-row preview-thead">${displayCols.map(c => `<span>${escHtml(c)}</span>`).join('')}</div>`;
+  s.csvRows.slice(0, 5).forEach(row => {
+    const cells = displayCols.map(col => {
+      const idx = s.csvHeaders.indexOf(col);
+      return escHtml(idx >= 0 ? (row[idx] || '') : '');
+    });
+    html += `<div class="preview-row">${cells.map(c => `<span>${c}</span>`).join('')}</div>`;
+  });
+  document.getElementById('preview-table').innerHTML = html;
+
+  const n = s.csvRows.length;
+  document.getElementById('preview-count').textContent =
+    `Showing first ${Math.min(5, n)} of ${n} rows. All ${n} rows will be audited.`;
+
+  const piiNote = document.getElementById('pii-excluded');
+  if (piiCols.length > 0) {
+    piiNote.textContent = `Excluded (never sent to API): ${piiCols.join(', ')}`;
+    piiNote.classList.remove('hidden');
+  } else {
+    piiNote.classList.add('hidden');
+  }
+}
+
+function csvTransform(rows, mapping) {
+  const { outcomeCol, probCol, refCol, featureCols } = mapping;
+  const idx = col => s.csvHeaders.indexOf(col);
+
+  return rows.map(row => {
+    const decision = { outcome: row[idx(outcomeCol)] || 'UNKNOWN', features: {} };
+    if (refCol !== 'none' && idx(refCol) >= 0) decision.external_ref = row[idx(refCol)];
+    if (probCol !== 'none' && idx(probCol) >= 0) {
+      const v = parseFloat(row[idx(probCol)]);
+      if (!isNaN(v)) decision.probability = v;
+    }
+    featureCols.forEach(col => {
+      const v = parseFloat(row[idx(col)]);
+      if (!isNaN(v)) decision.features[col] = v;
+    });
+    return decision;
+  }).filter(d => Object.keys(d.features).length > 0);
+}
+
+async function runCsvAudit() {
+  const btn = document.getElementById('btn-csv-run');
+  const spinEl = document.getElementById('csv-run-spin');
+  const txtEl = document.getElementById('csv-run-txt');
+  btn.disabled = true; txtEl.textContent = 'Running audit…'; spinEl.classList.remove('hidden');
+
+  const decisions = csvTransform(s.csvRows, s.mapping);
+  if (decisions.length === 0) {
+    showError('No valid rows after transformation — check that feature columns are numeric', 'map-error-box');
+    backToMap();
+    btn.disabled = false; txtEl.textContent = 'Run Audit →'; spinEl.classList.add('hidden');
+    return;
+  }
+
+  const webhookUrl = document.getElementById('m-webhook').value.trim();
+  const orgData = {
+    name: document.getElementById('m-org').value || 'CSV Upload',
+    org_type: document.getElementById('m-org-type').value,
+  };
+  if (webhookUrl) orgData.webhook_url = webhookUrl;
+
+  const modelData = {
+    model_name: document.getElementById('m-model').value || 'CSV Model',
+    model_version: '1.0',
+    use_case: document.getElementById('m-usecase').value,
+    feature_names: s.mapping.featureCols,
+  };
+
+  try {
+    await doAudit(orgData, modelData, decisions);
+  } catch (e) {
+    showError(e.message, 'map-error-box');
+    backToMap();
+    btn.disabled = false; txtEl.textContent = 'Run Audit →'; spinEl.classList.add('hidden');
+  }
+}
+
+// ── Render Results ─────────────────────────────────────────────────────────
+function renderResults(job, title, sub) {
+  document.getElementById('r-model').textContent = title;
+  document.getElementById('r-org').textContent = sub;
+  document.getElementById('s-total').textContent = job.total_records ?? '—';
+  document.getElementById('s-anom').textContent = job.anomaly_count ?? '—';
+  document.getElementById('anom-badge').textContent = (job.anomaly_count ?? 0) + ' found';
+
+  const anomCard = document.getElementById('s-anom-card');
+  if (job.anomaly_count > 0) anomCard.classList.add('danger');
+
+  const driftCard = document.getElementById('s-drift-card');
+  const driftEl = document.getElementById('s-drift');
+  if (job.drift_detected) {
+    driftEl.textContent = 'YES ⚠';
+    driftCard.classList.add('warn');
+  } else {
+    driftEl.textContent = 'NO';
+  }
+
+  document.getElementById('r-narrative').textContent =
+    stripMarkdown(job.summary_narrative || '');
+
+  const rows = document.getElementById('anom-rows');
+  rows.innerHTML = '';
+  if (!job.anomalies || job.anomalies.length === 0) {
+    rows.innerHTML = '<div class="trow"><span style="color:var(--muted);grid-column:1/-1;text-align:center;padding:8px 0">No anomalies detected — model is clean</span></div>';
+    return;
+  }
+  job.anomalies.forEach(a => {
+    const row = document.createElement('div');
+    row.className = 'trow tdata';
+    const out = (a.outcome || '').toLowerCase();
+    const typ = a.anomaly_type || 'unknown';
+    const reason = (a.anomaly_reason || '').substring(0, 64) + ((a.anomaly_reason || '').length > 64 ? '…' : '');
+    row.innerHTML = `
+      <span style="font-family:monospace;font-size:12px">${escHtml(a.external_ref || '#' + a.decision_id)}</span>
+      <span><span class="pill o-${escHtml(out)}">${escHtml(a.outcome)}</span></span>
+      <span><span class="pill t-${escHtml(typ)}">${escHtml(typ.replace(/_/g,' '))}</span></span>
+      <span style="font-size:12px;color:var(--subtle)">${escHtml(reason)}</span>
+    `;
+    row.onclick = () => investigate(a.decision_id);
+    rows.appendChild(row);
+  });
+}
+
+// ── Export ─────────────────────────────────────────────────────────────────
+async function downloadExport(format) {
+  if (!s.orgId || !s.jobId) return;
+  try {
+    const res = await fetch(`/orgs/${s.orgId}/audit/${s.jobId}/export?format=${format}`, {
+      headers: { 'X-API-Key': s.apiKey },
+    });
+    if (!res.ok) { showError('Export failed — audit may still be processing'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `audit_${s.jobId}.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+// ── Investigate ────────────────────────────────────────────────────────────
+async function investigate(decId) {
+  const panel = document.getElementById('panel-investigate');
+  const loading = document.getElementById('inv-loading');
+  const body = document.getElementById('inv-body');
+
+  panel.classList.remove('hidden');
+  loading.classList.remove('hidden');
+  body.classList.add('hidden');
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+
+  try {
+    const inv = await api('GET', `/orgs/${s.orgId}/investigate/${decId}`);
+    renderInv(inv);
+    loading.classList.add('hidden');
+    body.classList.remove('hidden');
+  } catch (e) {
+    loading.innerHTML = `<p style="color:var(--red);padding:20px">Error: ${escHtml(e.message)}</p>`;
+  }
+}
+
+function renderInv(inv) {
+  document.getElementById('inv-ref').textContent = inv.external_ref || 'Decision #' + inv.decision_id;
+  document.getElementById('inv-model').textContent = inv.model_name + ' · ' + inv.use_case;
+
+  const out = (inv.outcome || '').toLowerCase();
+  document.getElementById('inv-outcome').innerHTML =
+    `<span class="pill o-${escHtml(out)}">${escHtml(inv.outcome)}</span>`;
+  document.getElementById('inv-conf').textContent =
+    inv.probability != null ? (inv.probability * 100).toFixed(0) + '%' : '—';
+
+  const typ = inv.anomaly_type;
+  document.getElementById('inv-atype').innerHTML = typ
+    ? `<span class="pill t-${escHtml(typ)}">${escHtml(typ.replace(/_/g,' '))}</span>`
+    : '<span style="color:var(--muted)">none</span>';
+
+  if (inv.shap_expected_value != null) {
+    document.getElementById('shap-base').textContent =
+      'Base rate: ' + (inv.shap_expected_value * 100).toFixed(1) + '%';
+  }
+
+  const driversEl = document.getElementById('shap-rows');
+  driversEl.innerHTML = '';
+  const drivers = inv.shap_drivers || [];
+  const maxAbs = Math.max(...drivers.map(d => Math.abs(d.shap_impact)), 0.001);
+
+  drivers.forEach(d => {
+    const pct = (Math.abs(d.shap_impact) / maxAbs) * 44;
+    const isReject = d.direction === 'push_reject';
+    const row = document.createElement('div');
+    row.className = 'shap-row';
+    row.innerHTML = `
+      <span class="shap-name" title="${escHtml(d.feature)}">${escHtml(d.feature)}</span>
+      <div class="shap-track">
+        <div class="center-line"></div>
+        <div class="shap-bar ${isReject ? 'bar-reject' : 'bar-approve'}" style="width:${pct}%"></div>
+      </div>
+      <span class="shap-val ${isReject ? 'val-reject' : 'val-approve'}">
+        ${d.shap_impact > 0 ? '+' : ''}${d.shap_impact.toFixed(4)} ${isReject ? '▲ flag' : '▼ approve'}
+      </span>
+    `;
+    driversEl.appendChild(row);
+  });
+
+  document.getElementById('inv-narrative').textContent =
+    stripMarkdown(inv.root_cause_narrative || '');
+}
+
+function closeInv() {
+  document.getElementById('panel-investigate').classList.add('hidden');
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function stripMarkdown(text) {
+  return String(text ?? '')
+    .replace(/#{1,6}\s*/g, '')          // ## headers
+    .replace(/\*\*(.+?)\*\*/g, '$1')    // **bold**
+    .replace(/\*(.+?)\*/g, '$1')        // *italic*
+    .replace(/`(.+?)`/g, '$1')          // `code`
+    .replace(/^[-*]\s+/gm, '• ')        // - bullets → •
+    .replace(/^---+$/gm, '')            // --- dividers
+    .replace(/\n{3,}/g, '\n\n')         // collapse extra blank lines
+    .replace(/\[Offline narrative\]\s*/g, '')
+    .trim();
+}
+
+// ── Health ─────────────────────────────────────────────────────────────────
+(async function checkHealth() {
+  const dot = document.getElementById('health-dot');
+  try {
+    const r = await fetch('/health');
+    if (r.ok) {
+      dot.style.background = 'var(--green)';
+      dot.style.boxShadow = '0 0 8px var(--green)';
+      dot.title = 'API healthy';
+    } else { throw new Error(); }
+  } catch {
+    dot.style.background = 'var(--red)';
+    dot.style.boxShadow = '0 0 6px var(--red)';
+    dot.title = 'API unavailable';
+  }
+})();
+</script>
+</body>
+</html>

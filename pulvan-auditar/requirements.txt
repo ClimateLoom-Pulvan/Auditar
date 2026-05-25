@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+scikit-learn
+shap
+anthropic
+numpy
+pandas
+requests
+fpdf2
+scipy
+python-dotenv
